@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf5fa">
+<title>Volta Segura · protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf5fa; --surface:#ffffff; --surface2:#f5edf6; --line:#ecdfee;
+  --text:#3d2f4f; --muted:#85789a;
+  --accent:#7d5cc4; --accent-soft:#ece3fb; --accent-ink:#ffffff;
+  --rose:#d9506c; --rose-soft:#fde4ea;
+  --mint:#3f9c78; --mint-soft:#dcf3e8;
+  --peach:#c77a2e; --peach-soft:#fdebd9;
+  --sky:#4a86c5; --sky-soft:#e0eefb;
+  --ok:#5cc49a; --warn:#f0b55c; --bad:#ee7d8f;
+  --task:#fff4c9; --task-ink:#5a4500;
+  --r:20px;
+  --shadow:0 6px 20px rgba(125,92,196,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:linear-gradient(160deg,#f6e9f3,#ebe6fa);color:var(--text);font:15px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;flex:none}
+
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:100%;height:100dvh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.statusbar{display:none}
+@media (min-width:520px){
+  .stage{padding:24px}
+  .phone{width:390px;height:min(844px,calc(100dvh - 48px));border-radius:44px;border:10px solid #fff;box-shadow:0 30px 80px rgba(125,92,196,.25)}
+  .statusbar{display:flex;justify-content:space-between;padding:10px 26px 4px;font-size:13px;font-weight:700;color:var(--muted)}
+}
+
+/* telas */
+.screen{flex:1;min-height:0;overflow-y:auto;display:none;flex-direction:column;padding:16px 16px 130px}
+.screen.on{display:flex}
+.screen > *{flex-shrink:0}
+.screen.plain{padding-bottom:24px}
+h1{font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:800}
+h3{font-size:15px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+.center{text-align:center}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;width:100%;box-shadow:0 6px 16px rgba(125,92,196,.25)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.btn.danger{background:var(--rose);color:#fff;box-shadow:0 6px 16px rgba(217,80,108,.25)}
+.btn.ok{background:var(--mint);color:#fff;box-shadow:0 6px 16px rgba(63,156,120,.25)}
+.btn.link{background:none;color:var(--accent);min-height:40px;box-shadow:none}
+.btn:disabled{opacity:.45;box-shadow:none}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:700;min-height:40px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.field input,.field textarea,.field select{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:48px;width:100%}
+.field textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);min-height:44px;font-weight:600}
+.chip svg.i{width:18px;height:18px;color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.on svg.i{color:#fff}
+
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.ok-bg{background:var(--ok)}.warn-bg{background:var(--warn)}.bad-bg{background:var(--bad)}
+
+.bubble-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.lav{background:var(--accent-soft);color:var(--accent)}
+.rose{background:var(--rose-soft);color:var(--rose)}
+.mint{background:var(--mint-soft);color:var(--mint)}
+.peach{background:var(--peach-soft);color:var(--peach)}
+.sky{background:var(--sky-soft);color:var(--sky)}
+.lvl-ok{background:var(--mint-soft);color:var(--mint)}
+.lvl-warn{background:var(--peach-soft);color:var(--peach)}
+.lvl-bad{background:var(--rose-soft);color:var(--rose)}
+
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);text-align:left;width:100%}
+.item .grow{flex:1;min-width:0}
+.item.sel{border-color:var(--accent);background:#faf6ff}
+.check{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.check svg.i{width:16px;height:16px}
+.item.sel .check{background:var(--accent);border-color:var(--accent)}
+.chev{color:var(--muted)}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+
+/* atalhos da tela inicial */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:22px;text-align:left;min-height:116px;border:0}
+.tile svg.i{width:28px;height:28px}
+.tile b{font-size:16px;line-height:1.2;color:var(--text)}
+.tile span.s{font-size:12px;color:var(--muted);margin-top:-6px}
+.tile .tic{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.75);display:grid;place-items:center}
+.tile:active{transform:scale(.98)}
+
+/* navegação */
+.nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;font-size:12px;font-weight:700;color:var(--muted);border-radius:14px}
+.nav button.on{color:var(--accent);background:var(--accent-soft)}
+.nav svg.i{width:24px;height:24px}
+
+/* botão de alerta */
+.sos{position:absolute;right:18px;bottom:92px;width:78px;height:78px;border-radius:50%;background:var(--rose);display:grid;place-items:center;box-shadow:0 0 0 7px var(--rose-soft),0 12px 28px rgba(217,80,108,.35);touch-action:none;user-select:none;-webkit-user-select:none;z-index:5;color:#fff}
+.sos.trip{bottom:34px}
+.sos svg.i{width:34px;height:34px}
+.sos svg.ring{position:absolute;inset:-6px;width:90px;height:90px;transform:rotate(-90deg)}
+.sos .hint{position:absolute;right:0;bottom:92px;white-space:nowrap;background:var(--text);color:#fff;padding:7px 11px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.sos .hint.show{opacity:1}
+.soslabel{position:absolute;right:6px;bottom:68px;font-size:11px;font-weight:800;color:var(--rose);width:102px;text-align:center;pointer-events:none}
+.soslabel.trip{bottom:10px}
+
+/* tarefas do teste */
+.taskbar{background:var(--task);color:var(--task-ink);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;z-index:8}
+.taskbar .tb-txt{flex:1;min-width:0}
+.taskbar button{background:rgba(90,69,0,.1);padding:8px 10px;border-radius:12px;font-weight:700;font-size:13px;white-space:nowrap}
+.taskbar .timer{font-variant-numeric:tabular-nums;font-weight:800}
+
+.overlay{position:absolute;inset:0;background:rgba(61,47,79,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.overlay .card{width:100%}
+.taskcard{background:var(--task);color:var(--task-ink);border:0}
+.taskcard .btn{background:#5a4500;color:var(--task);box-shadow:none}
+
+/* sheet */
+.backdrop{position:absolute;inset:0;background:rgba(61,47,79,.35);z-index:10}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:26px 26px 0 0;padding:10px 16px 24px;max-height:85%;overflow-y:auto;z-index:11}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+
+.toast{position:absolute;left:16px;right:16px;bottom:180px;background:var(--text);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;z-index:30;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;display:flex;gap:8px;align-items:center}
+.toast.show{opacity:1;transform:none}
+
+/* mapa */
+.map{width:100%;aspect-ratio:var(--ar,360/300);height:auto;border-radius:var(--r);background:#f1e9f6;border:1px solid var(--line);display:block}
+.map text{fill:#9a8aab;font-size:9px;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+.legend span{display:flex;align-items:center;gap:6px}
+
+.bubble{background:var(--mint-soft);border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:14px}
+.pulse{width:88px;height:88px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;margin:8px auto;box-shadow:0 0 0 0 rgba(217,80,108,.45);animation:pulse 1.6s infinite}
+.pulse svg.i{width:40px;height:40px}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(217,80,108,0)}100%{box-shadow:0 0 0 0 rgba(217,80,108,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.toast{transition:none}}
+
+.statbox{display:flex;gap:10px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto}
+.crit{display:flex;gap:10px;align-items:flex-start}
+.crit .dot{margin-top:6px}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="phone">
+  <div class="statusbar"><span id="clock">22:14</span><span>4G ▮▮▮ 61%</span></div>
+
+  <div class="taskbar" id="taskbar" hidden>
+    <div class="tb-txt" id="tbTxt"></div>
+    <span class="timer" id="tbTimer"></span>
+    <button id="tbHelp">Ajuda</button>
+    <button id="tbNext" hidden>Próxima →</button>
+  </div>
+
+  <!-- FACILITADOR -->
+  <section class="screen plain on" id="fac">
+    <div class="mt24"></div>
+    <div class="row"><span class="bubble-ic lav" data-ic="shieldCheck"></span><h1>Volta Segura</h1></div>
+    <p class="muted mt8">Protótipo navegável para teste com usuárias. Nada aqui envia mensagem, liga ou usa sua localização de verdade.</p>
+    <div class="card stack mt24">
+      <h2>Sessão de teste</h2>
+      <div class="field"><label for="fCode">Código da participante</label><input id="fCode" autocomplete="off"></div>
+      <div class="field"><label for="fPerfil">Perfil (opcional)</label><input id="fPerfil" placeholder="ex.: 22 anos, estudante, volta de ônibus às 22h" autocomplete="off"></div>
+      <button class="btn" id="btnStart"><span data-ic="play"></span>Começar teste com 4 tarefas</button>
+    </div>
+    <div class="stack mt16">
+      <button class="btn ghost" id="btnFree"><span data-ic="eye"></span>Explorar sem tarefas (demonstração)</button>
+      <button class="btn link" id="btnRes">Ver resultados</button>
+    </div>
+    <p class="muted small mt16">Os resultados ficam salvos só neste aparelho. Para juntar os dados de vários aparelhos, exporte o CSV de cada um.</p>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section class="screen plain" id="onb">
+    <p class="muted small mt8">Passo 1 de 2</p>
+    <h1 class="mt8">Seu plano de emergência, pronto antes de sair</h1>
+    <p class="muted mt8">Escolha quem recebe seus avisos. Já deixamos dois contatos de exemplo.</p>
+    <div class="stack mt16" id="onbContacts"></div>
+    <div class="field mt16"><label for="onbMsg">Mensagem que eles recebem num alerta</label><textarea id="onbMsg"></textarea></div>
+    <div class="card mt24" style="display:flex;gap:14px;align-items:center;background:var(--rose-soft);border-color:transparent">
+      <div style="width:62px;height:62px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;flex:none" data-ic="shield"></div>
+      <div><p class="small" style="color:var(--rose);font-weight:700">Passo 2 de 2 · Alerta discreto</p><h3 class="mt8">Segure o escudo rosa por 2 segundos.</h3><p class="muted small">Seus contatos recebem a mensagem e sua localização. Sem ligar, sem digitar.</p></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn mt24" id="btnOnbDone"><span data-ic="check"></span>Tudo pronto</button>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="row mt8">
+      <div class="grow" style="flex:1"><p class="muted small">Boa noite</p><h1>Para onde você vai?</h1></div>
+      <span class="avatar lav">V</span>
+    </div>
+    <div class="card mt16 row" id="homeStatus"></div>
+    <div class="tiles mt16">
+      <button class="tile lav" id="btnTrip"><span class="tic" data-ic="route"></span><b>Acompanhar meu trajeto</b><span class="s">Contatos veem até você chegar</span></button>
+      <button class="tile mint" data-go="mapa"><span class="tic" data-ic="map"></span><b>Mapa seguro</b><span class="s">Pontos bem iluminados</span></button>
+      <button class="tile peach" id="tileReport"><span class="tic" data-ic="megaphone"></span><b>Relatar um local</b><span class="s">Ajude outras mulheres</span></button>
+      <button class="tile sky" data-go="contatos"><span class="tic" data-ic="users"></span><b>Meus contatos</b><span class="s" id="tileContacts"></span></button>
+    </div>
+    <button class="item mt16" id="tile190"><span class="bubble-ic rose" data-ic="phone"></span><span class="grow"><b>Ligar para o 190</b><br><span class="muted small">Polícia Militar</span></span><span class="chev" data-ic="chev"></span></button>
+    <h2 class="mt24">Perto de você</h2>
+    <div class="stack mt8" id="homeNear"></div>
+  </section>
+
+  <!-- CONFIG TRAJETO -->
+  <section class="screen plain" id="tripset">
+    <div><button class="back" data-go="home"><span data-ic="back"></span>Voltar</button></div>
+    <h1 class="mt8">Trajeto acompanhado</h1>
+    <p class="muted mt8">Seus contatos veem onde você está até você chegar. Se você parar por muito tempo, eles são avisados.</p>
+    <h3 class="mt24">Destino</h3>
+    <div class="stack mt8" id="destList"></div>
+    <h3 class="mt24">Quem acompanha</h3>
+    <div class="stack mt8" id="tripContacts"></div>
+    <div class="spacer"></div>
+    <button class="btn mt24" id="btnTripGo"><span data-ic="route"></span>Começar trajeto</button>
+  </section>
+
+  <!-- TRAJETO EM ANDAMENTO -->
+  <section class="screen plain" id="trip">
+    <p class="small row" style="color:var(--mint);font-weight:800;gap:6px"><i class="dot ok-bg"></i>Compartilhando localização</p>
+    <h1 class="mt8" id="tripTitle">Indo para casa</h1>
+    <p class="muted" id="tripWho"></p>
+    <svg class="map mt16" viewBox="0 0 360 220" id="tripMap" style="--ar:360/220">
+      <path d="M0 60 H360 M0 160 H360 M80 0 V220 M250 0 V220" stroke="#ffffff" stroke-width="14"/>
+      <path id="route" d="M60 190 C 100 170, 120 120, 170 110 S 260 70, 310 40" fill="none" stroke="#7d5cc4" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="310" cy="40" r="8" fill="#5cc49a" stroke="#fff" stroke-width="3"/>
+      <text x="266" y="28">Casa</text>
+      <circle id="tripDot" cx="60" cy="190" r="9" fill="#7d5cc4" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div class="row mt16">
+      <div class="card statbox" style="flex:1"><span class="bubble-ic lav" data-ic="clock"></span><div><p class="muted small">Chegada</p><p class="big" id="tripEta">25 min</p></div></div>
+      <div class="card statbox" style="flex:1"><span class="bubble-ic mint" data-ic="pin"></span><div><p class="muted small">Atualizado</p><p class="big">agora</p></div></div>
+    </div>
+    <div class="stack mt16">
+      <button class="btn ok" id="btnArrived"><span data-ic="home"></span>Cheguei bem</button>
+      <button class="btn link small" id="btnSimStop">Simular parada incomum (demonstração)</button>
+    </div>
+    <div style="height:90px"></div>
+  </section>
+
+  <!-- ALERTA ENVIADO -->
+  <section class="screen plain" id="alerta">
+    <div class="pulse" data-ic="shield"></div>
+    <h1 class="center">Alerta enviado</h1>
+    <p class="muted center" id="alertWho"></p>
+    <p class="muted small mt24">O que eles receberam:</p>
+    <div class="bubble mt8" id="alertMsg"></div>
+    <p class="muted small mt8">Sua localização continua sendo enviada a cada 30 segundos.</p>
+    <div class="stack mt24">
+      <button class="btn danger" id="btn190"><span data-ic="phone"></span>Ligar para o 190</button>
+      <button class="btn ghost" id="btnCancelAlert"><span data-ic="check"></span>Estou bem, cancelar alerta</button>
+    </div>
+    <p class="muted small mt16 center">Protótipo: nenhuma mensagem foi enviada de verdade.</p>
+  </section>
+
+  <!-- MAPA -->
+  <section class="screen" id="mapa">
+    <h1 class="mt8">Mapa seguro</h1>
+    <p class="muted small">Pontos de ônibus avaliados por outras usuárias. Toque num ponto para ver os relatos.</p>
+    <div class="legend mt8"><span><i class="dot ok-bg"></i>Bem iluminado</span><span><i class="dot warn-bg"></i>Atenção</span><span><i class="dot bad-bg"></i>Evite à noite</span></div>
+    <svg class="map mt8" viewBox="0 0 360 300" id="bigMap"></svg>
+    <p class="muted small mt8">Mapa ilustrativo, com relatos fictícios.</p>
+    <button class="btn ghost mt16" id="btnReport"><span data-ic="megaphone"></span>Relatar algo neste lugar</button>
+    <div class="stack mt16" id="pointList"></div>
+  </section>
+
+  <!-- CONTATOS -->
+  <section class="screen" id="contatos">
+    <h1 class="mt8">Meus contatos</h1>
+    <p class="muted small">Eles recebem seus alertas e acompanham seus trajetos.</p>
+    <div class="stack mt16" id="ctList"></div>
+    <div class="field mt16"><label for="ctMsg">Mensagem do alerta</label><textarea id="ctMsg"></textarea></div>
+  </section>
+
+  <!-- FIM DO TESTE -->
+  <section class="screen plain" id="fim">
+    <h1 class="mt8">Só mais 3 perguntas</h1>
+    <p class="muted mt8">Responda pensando nos seus trajetos de verdade.</p>
+    <h3 class="mt24">Se o Volta Segura estivesse disponível hoje, você instalaria?</h3>
+    <div class="chips mt8" data-q="interesse">
+      <button class="chip" data-v="sim"><span data-ic="heart"></span>Sim, quero acesso antecipado</button>
+      <button class="chip" data-v="talvez">Talvez</button>
+      <button class="chip" data-v="nao">Não</button>
+    </div>
+    <div class="field mt8" id="fimContatoBox" hidden><label for="fimContato">WhatsApp ou e-mail para avisarmos no lançamento (opcional)</label><input id="fimContato" autocomplete="off"></div>
+    <h3 class="mt24">Comparado ao que você faz hoje (por exemplo, mandar a localização pelo WhatsApp), o app é:</h3>
+    <div class="chips mt8" data-q="comparacao">
+      <button class="chip" data-v="pior">Pior</button>
+      <button class="chip" data-v="igual">Igual</button>
+      <button class="chip" data-v="melhor">Melhor</button>
+    </div>
+    <h3 class="mt24">Qual função você mais usaria?</h3>
+    <div class="chips mt8" data-q="funcao">
+      <button class="chip" data-v="alerta"><span data-ic="shield"></span>Alerta discreto</button>
+      <button class="chip" data-v="trajeto"><span data-ic="route"></span>Trajeto acompanhado</button>
+      <button class="chip" data-v="mapa"><span data-ic="map"></span>Mapa seguro</button>
+    </div>
+    <div class="field mt24"><label for="fimObs">Algo que faltou ou que incomodou? (opcional)</label><textarea id="fimObs"></textarea></div>
+    <button class="btn mt24" id="btnFim" disabled>Enviar respostas</button>
+  </section>
+
+  <!-- OBRIGADA -->
+  <section class="screen plain" id="obrigada">
+    <div class="spacer"></div>
+    <div class="bubble-ic rose" style="width:72px;height:72px;border-radius:24px;margin:0 auto" data-ic="heart"></div>
+    <h1 class="center mt16">Obrigada!</h1>
+    <p class="muted mt8 center">Sua participação ajuda a construir um app que faz sentido para quem volta sozinha à noite.</p>
+    <div class="spacer"></div>
+    <button class="btn ghost" data-go="fac">Devolver ao facilitador</button>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="screen plain" id="res">
+    <div><button class="back" data-go="fac"><span data-ic="back"></span>Voltar</button></div>
+    <h1 class="mt8">Resultados</h1>
+    <div id="resBody" class="stack mt16"></div>
+    <div class="stack mt24">
+      <button class="btn" id="btnCsv"><span data-ic="download"></span>Exportar CSV</button>
+      <button class="btn ghost" id="btnClear">Apagar todas as sessões</button>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav" hidden>
+    <button data-go="home"><span data-ic="home"></span>Início</button>
+    <button data-go="mapa"><span data-ic="map"></span>Mapa</button>
+    <button data-go="contatos"><span data-ic="users"></span>Contatos</button>
+  </nav>
+
+  <button class="sos" id="sos" hidden aria-label="Alerta discreto: segure por 2 segundos">
+    <svg class="ring" viewBox="0 0 90 90"><circle cx="45" cy="45" r="42" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" id="sosRing"/></svg>
+    <span data-ic="shield"></span>
+    <span class="hint" id="sosHint">Segure por 2 segundos</span>
+  </button>
+  <span class="soslabel" id="sosLabel" hidden>segure p/ alerta</span>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="sheet" id="sheet" hidden></div>
+
+  <div class="overlay" id="taskIntro" hidden>
+    <div class="card taskcard stack">
+      <p class="small" id="tiStep" style="font-weight:800"></p>
+      <h2 id="tiTxt" style="font-size:20px;line-height:1.3"></h2>
+      <p class="small">Faça como faria na vida real. Não há resposta errada: estamos testando o app, não você.</p>
+      <button class="btn mt8" id="tiGo">Começar tarefa</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="stopCheck" hidden>
+    <div class="card stack center">
+      <div class="bubble-ic peach" style="margin:0 auto" data-ic="clock"></div>
+      <h2>Você está parada há 5 minutos.</h2>
+      <p class="muted">Está tudo bem? Se você não responder, seus contatos serão avisados em</p>
+      <p class="big" id="stopCount">15</p>
+      <button class="btn ok" id="btnStopOk"><span data-ic="check"></span>Estou bem</button>
+      <button class="btn danger" id="btnStopHelp"><span data-ic="shield"></span>Preciso de ajuda</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- ícones ---------- */
+const IC = {
+  shield:'<path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/>',
+  shieldCheck:'<path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 000-7h-7a3.5 3.5 0 010-7H16"/>',
+  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  megaphone:'<path d="M3 10v4a1 1 0 001 1h2l6 4V5L6 9H4a1 1 0 00-1 1z"/><path d="M16 9a3.5 3.5 0 010 6M19 6a7.5 7.5 0 010 12"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  bus:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M8 17v3M16 17v3"/><circle cx="8.5" cy="13.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".6" fill="currentColor"/>',
+  work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  lamp:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>',
+  street:'<path d="M5 21L9 3M19 21L15 3M12 5v2M12 11v2M12 17v2"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  heart:'<path d="M12 20s-7.5-4.5-9.3-9.2C1.5 7.4 3.7 4 7.2 4c2 0 3.5 1.1 4.8 2.8C13.3 5.1 14.8 4 16.8 4c3.5 0 5.7 3.4 4.5 6.8C19.5 15.5 12 20 12 20z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function hydrate(root=document){ root.querySelectorAll('[data-ic]').forEach(el=>{ el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); el.removeAttribute('data-ic'); }); }
+
+/* ---------- estado ---------- */
+const S = {
+  contacts: [], msg: '', dest: 'casa', trip: null, test: null, cur: null, screen: 'fac',
+};
+const AV = ['lav','mint','peach','sky','rose'];
+
+const DESTS = [
+  {id:'casa', n:'Casa', d:'Jardim Imperial · cerca de 25 min de ônibus', ic:'home', c:'lav'},
+  {id:'trab', n:'Trabalho', d:'Centro · cerca de 15 min', ic:'work', c:'sky'},
+  {id:'outro', n:'Outro lugar', d:'Escolher no mapa', ic:'pin', c:'peach'},
+];
+
+const POINTS = [
+  {id:'p1', n:'Ponto UFMT – Portão principal', x:200, y:175, lvl:'ok', dist:'220 m', luz:'Boa', mov:'Movimentado até 23h',
+    reps:[{t:'há 20 min', x:'Bem iluminado, tem segurança na guarita.'},{t:'ontem', x:'Bastante gente esperando o ônibus.'}]},
+  {id:'p2', n:'Ponto Av. Fernando Corrêa – em frente ao posto', x:150, y:110, lvl:'warn', dist:'140 m', luz:'Regular', mov:'Pouco movimento depois das 21h',
+    reps:[{t:'há 2 h', x:'Posto fecha às 22h, depois fica escuro.'}]},
+  {id:'p3', n:'Ponto Rua 10 – Boa Esperança', x:85, y:228, lvl:'bad', dist:'350 m', luz:'Ruim', mov:'Deserto à noite',
+    reps:[{t:'há 1 dia', x:'Rua deserta, homem parado perto do ponto.'},{t:'há 3 dias', x:'Muito escuro.'}]},
+  {id:'p4', n:'Ponto Av. Brasília – praça', x:292, y:222, lvl:'warn', dist:'600 m', luz:'Regular', mov:'Movimento médio',
+    reps:[{t:'há 5 h', x:'Praça iluminada, mas o ponto fica no canto escuro.'}]},
+  {id:'p5', n:'Ponto Rua Ipê – terreno baldio', x:60, y:72, lvl:'bad', dist:'480 m', luz:'Ruim', mov:'Deserto',
+    reps:[{t:'há 2 dias', x:'Terreno baldio do lado, sem iluminação.'}]},
+];
+const LVL = {ok:'Bem iluminado', warn:'Atenção', bad:'Evite à noite'};
+const COLOR = {ok:'#5cc49a', warn:'#f0b55c', bad:'#ee7d8f'};
+
+const TASKS = [
+  {id:'alerta', txt:'Você está sozinha no ponto de ônibus e um homem está te observando. Sem ligar nem digitar, avise seus contatos de que precisa de ajuda.',
+    done:e => e==='alert_sent'},
+  {id:'trajeto', txt:'Você vai sair da faculdade e voltar de ônibus para casa agora. Peça para seus contatos acompanharem o seu trajeto.',
+    done:e => e==='trip_started'},
+  {id:'ponto', txt:'São 22h e você está saindo da UFMT. Descubra qual ponto de ônibus perto de você é o mais seguro e escolha esperar nele.',
+    done:e => e==='wait_here', hit:d => d.id==='p1'},
+  {id:'relato', txt:'Você passou pelo ponto da Rua 10 (Boa Esperança) e viu que ele está muito escuro. Avise as outras usuárias.',
+    done:e => e==='report_sent', hit:d => d.id==='p3'},
+];
+
+/* ---------- utilidades ---------- */
+function toast(t, icon='check'){ const el=$('#toast'); el.innerHTML=ic(icon)+'<span>'+esc(t)+'</span>'; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600); }
+function load(){ try{ return JSON.parse(localStorage.getItem('vs_sessions')||'[]'); }catch(e){ return []; } }
+function save(list){ try{ localStorage.setItem('vs_sessions', JSON.stringify(list)); }catch(e){ toast('Não foi possível salvar neste navegador.'); } }
+function onContacts(){ return S.contacts.filter(c=>c.on); }
+function names(list){ const n=list.map(c=>c.n); return n.length<=1 ? (n[0]||'Ninguém') : n.slice(0,-1).join(', ')+' e '+n[n.length-1]; }
+function plural(list, um, varios){ return list.length>1 ? varios : um; }
+// o cenário do teste é sempre à noite, então o relógio do protótipo fica fixo em 22:14
+function hhmm(){ return '22:14'; }
+function secs(ms){ return (ms/1000).toFixed(1).replace('.',',')+' s'; }
+function avatar(c,i){ return `<span class="avatar ${AV[i%AV.length]}">${esc(c.n.trim().charAt(0).toUpperCase())}</span>`; }
+
+/* ---------- navegação ---------- */
+const NAV = ['home','mapa','contatos'];
+const SOS_ON = ['home','mapa','trip','contatos'];
+function go(id){
+  S.screen = id;
+  $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  $('#nav').hidden = !NAV.includes(id);
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.go===id));
+  const sos = SOS_ON.includes(id);
+  $('#sos').hidden = !sos; $('#sosLabel').hidden = !sos;
+  $('#sos').classList.toggle('trip', id==='trip'); $('#sosLabel').classList.toggle('trip', id==='trip');
+  ({home:renderHome, mapa:renderMap, contatos:renderContacts, tripset:renderTripSet, res:renderRes, fac:renderFac}[id]||(()=>{}))();
+  const scr = $('#'+id); if(scr) scr.scrollTop = 0;
+}
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-go]'); if(g){ closeSheet(); go(g.dataset.go); }
+});
+
+/* ---------- facilitador ---------- */
+function renderFac(){
+  const n = load().length;
+  $('#fCode').value = 'P'+(n+1);
+  $('#fPerfil').value = '';
+  $('#btnRes').textContent = `Ver resultados (${n} ${n===1?'sessão':'sessões'})`;
+  $('#taskbar').hidden = true;
+  S.test = null; S.cur = null; stopTrip();
+}
+$('#btnStart').onclick = ()=>{
+  S.test = {code: $('#fCode').value.trim() || 'P?', perfil: $('#fPerfil').value.trim(), date: new Date().toISOString(), i:-1, results:[]};
+  resetApp(); go('onb'); renderOnb();
+};
+$('#btnFree').onclick = ()=>{ S.test=null; resetApp(); go('onb'); renderOnb(); };
+$('#btnRes').onclick = ()=>go('res');
+
+function resetApp(){
+  S.contacts = [{n:'Mãe', t:'(65) 9 ••••-1234', on:true},{n:'Ana (amiga)', t:'(65) 9 ••••-5678', on:true}];
+  S.msg = 'Preciso de ajuda. Esta é minha localização agora.';
+  POINTS.forEach(p=>{ p.reps = p.reps.filter(r=>!r.mine); });
+  S.fim = {};
+}
+
+/* ---------- onboarding ---------- */
+function contactItems(target, onToggle){
+  target.innerHTML = S.contacts.map((c,i)=>`
+    <button class="item ${c.on?'sel':''}" data-i="${i}">
+      ${avatar(c,i)}
+      <span class="grow"><b>${esc(c.n)}</b><br><span class="muted small">${esc(c.t)}</span></span>
+      <span class="check">${c.on?ic('check'):''}</span>
+    </button>`).join('');
+  target.querySelectorAll('.item').forEach(b=>b.onclick=()=>{ const c=S.contacts[+b.dataset.i]; c.on=!c.on; contactItems(target,onToggle); onToggle&&onToggle(); });
+}
+function renderOnb(){ contactItems($('#onbContacts')); $('#onbMsg').value = S.msg; }
+$('#onbMsg').oninput = e=>S.msg = e.target.value;
+$('#btnOnbDone').onclick = ()=>{
+  if(!onContacts().length){ toast('Escolha pelo menos um contato.','users'); return; }
+  if(S.test) nextTask(); else go('home');
+};
+
+/* ---------- home ---------- */
+function renderHome(){
+  const st = $('#homeStatus'), oc = onContacts();
+  if(S.trip){
+    st.innerHTML = `<span class="bubble-ic mint">${ic('route')}</span><div style="flex:1"><b>Trajeto em andamento</b><p class="muted small">${esc(names(S.trip.who))} ${plural(S.trip.who,'está','estão')} acompanhando.</p></div><button class="btn ghost" style="width:auto;min-height:40px;padding:8px 12px" data-go="trip">Abrir</button>`;
+  } else {
+    st.innerHTML = `<span class="bubble-ic lav">${ic('shieldCheck')}</span><div><b>Seu plano está pronto</b><p class="muted small">${esc(names(oc))} ${plural(oc,'recebe','recebem')} seus alertas.</p></div>`;
+  }
+  $('#tileContacts').textContent = `${oc.length} ${oc.length===1?'pessoa ativa':'pessoas ativas'}`;
+  const near = [...POINTS].sort((a,b)=>parseInt(a.dist)-parseInt(b.dist)).slice(0,2);
+  $('#homeNear').innerHTML = near.map(pointItem).join('');
+  bindPointItems($('#homeNear'));
+}
+$('#btnTrip').onclick = ()=>go('tripset');
+$('#tileReport').onclick = ()=>openReport('p2');
+$('#tile190').onclick = ()=>toast('No protótipo, a ligação não é feita.','phone');
+
+/* ---------- pontos ---------- */
+function pointItem(p){
+  return `<button class="item" data-p="${p.id}"><span class="bubble-ic lvl-${p.lvl}">${ic('bus')}</span><span class="grow"><b>${esc(p.n)}</b><br><span class="muted small"><i class="dot ${p.lvl}-bg"></i> ${LVL[p.lvl]} · ${p.dist} · ${p.reps.length} ${p.reps.length===1?'relato':'relatos'}</span></span><span class="chev">${ic('chev')}</span></button>`;
+}
+function bindPointItems(root){ root.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPoint(b.dataset.p)); }
+
+function renderMap(){
+  const svg = $('#bigMap');
+  svg.innerHTML = `
+    <g stroke="#ffffff" stroke-linecap="round">
+      <path d="M-10 300 L370 20" stroke-width="16"/>
+      <path d="M0 150 H360" stroke-width="10"/>
+      <path d="M0 240 H360" stroke-width="10"/>
+      <path d="M110 0 V300" stroke-width="10"/>
+      <path d="M260 0 V300" stroke-width="10"/>
+      <path d="M0 70 H200" stroke-width="7"/>
+    </g>
+    <rect x="160" y="160" width="80" height="50" rx="10" fill="#dcf3e8"/>
+    <text x="172" y="200">UFMT</text>
+    <text x="214" y="60" transform="rotate(-36 214 60)">Av. Fernando Corrêa</text>
+    <text x="8" y="235">Rua 10</text>
+    <text x="8" y="64">Rua Ipê</text>
+    <text x="268" y="262">Av. Brasília</text>
+    <circle cx="178" cy="145" r="17" fill="rgba(125,92,196,.15)"/>
+    <circle cx="178" cy="145" r="7" fill="#7d5cc4" stroke="#fff" stroke-width="3"/>
+    <text x="150" y="132" style="fill:#7d5cc4">você</text>
+    ${POINTS.map(p=>`
+      <g data-p="${p.id}" style="cursor:pointer">
+        <circle cx="${p.x}" cy="${p.y}" r="20" fill="transparent"/>
+        <circle cx="${p.x}" cy="${p.y}" r="11" fill="${COLOR[p.lvl]}" stroke="#fff" stroke-width="3"/>
+        <g transform="translate(${p.x-6} ${p.y-6}) scale(.5)" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">${IC.bus}</g>
+      </g>`).join('')}`;
+  svg.querySelectorAll('[data-p]').forEach(g=>g.onclick=()=>openPoint(g.dataset.p));
+  $('#pointList').innerHTML = POINTS.map(pointItem).join('');
+  bindPointItems($('#pointList'));
+}
+
+function openPoint(id){
+  const p = POINTS.find(x=>x.id===id);
+  openSheet(`
+    <div class="row"><span class="bubble-ic lvl-${p.lvl}">${ic('bus')}</span><span class="small muted"><b>${LVL[p.lvl]}</b> · ${p.dist} de você</span></div>
+    <h2 class="mt8">${esc(p.n)}</h2>
+    <div class="row mt16">
+      <div class="card statbox" style="flex:1;padding:12px"><span class="bubble-ic peach">${ic('lamp')}</span><div><p class="muted small">Iluminação</p><p><b>${p.luz}</b></p></div></div>
+      <div class="card statbox" style="flex:1;padding:12px"><span class="bubble-ic sky">${ic('users')}</span><div><p class="muted small">Movimento</p><p class="small"><b>${esc(p.mov)}</b></p></div></div>
+    </div>
+    <h3 class="mt16">Relatos recentes</h3>
+    <div class="stack mt8">${p.reps.map(r=>`<div class="card" style="padding:12px"><p class="muted small">${r.t}${r.mine?' · seu relato':''}</p><p>${esc(r.x)}</p></div>`).join('')}</div>
+    <div class="stack mt16">
+      <button class="btn" id="shWait">${ic('pin')}Vou esperar aqui</button>
+      <button class="btn ghost" id="shRep">${ic('megaphone')}Relatar algo neste ponto</button>
+    </div>`);
+  $('#shWait').onclick = ()=>{ closeSheet(); toast(`Ok. ${names(onContacts())} vão saber que você está esperando aqui.`,'pin'); emit('wait_here',{id}); };
+  $('#shRep').onclick = ()=>openReport(id);
+}
+
+const REP_TYPES = [
+  {t:'Muito escuro / poste apagado', ic:'lamp'},
+  {t:'Rua deserta', ic:'street'},
+  {t:'Situação suspeita', ic:'eye'},
+  {t:'Bem iluminado e movimentado', ic:'sun'},
+];
+function openReport(pid){
+  let type = null;
+  openSheet(`
+    <div class="row"><span class="bubble-ic peach">${ic('megaphone')}</span><h2>Relatar um local</h2></div>
+    <div class="field mt16"><label for="rpPoint">Onde</label>
+      <select id="rpPoint">${POINTS.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>
+    <p class="muted small mt16">O que está acontecendo?</p>
+    <div class="chips mt8" id="rpTypes">${REP_TYPES.map((r,i)=>`<button class="chip" data-i="${i}">${ic(r.ic)}${r.t}</button>`).join('')}</div>
+    <div class="field mt16"><label for="rpTxt">Detalhes (opcional)</label><textarea id="rpTxt" placeholder="Seu relato aparece sem o seu nome."></textarea></div>
+    <button class="btn mt16" id="rpSend" disabled>Enviar relato</button>`);
+  $$('#rpTypes .chip').forEach(c=>c.onclick=()=>{ $$('#rpTypes .chip').forEach(x=>x.classList.remove('on')); c.classList.add('on'); type=REP_TYPES[+c.dataset.i].t; $('#rpSend').disabled=false; });
+  $('#rpSend').onclick = ()=>{
+    const id = $('#rpPoint').value, p = POINTS.find(x=>x.id===id), extra=$('#rpTxt').value.trim();
+    p.reps.unshift({t:'agora', x: type + (extra?': '+extra:''), mine:true});
+    closeSheet(); toast('Obrigada! Seu relato já aparece para outras usuárias.','heart');
+    if(S.screen==='mapa') renderMap(); if(S.screen==='home') renderHome();
+    emit('report_sent',{id, type});
+  };
+}
+$('#btnReport').onclick = ()=>openReport('p2');
+
+function openSheet(html){ $('#sheet').innerHTML = '<div class="grab"></div>'+html; $('#sheet').hidden=false; $('#backdrop').hidden=false; $('#sheet').scrollTop=0; }
+function closeSheet(){ $('#sheet').hidden=true; $('#backdrop').hidden=true; }
+$('#backdrop').onclick = closeSheet;
+
+/* ---------- contatos ---------- */
+function renderContacts(){
+  $('#ctList').innerHTML = S.contacts.map((c,i)=>`
+    <div class="item">${avatar(c,i)}<span class="grow"><b>${esc(c.n)}</b><br><span class="muted small">${esc(c.t)}</span></span>
+      <button class="chip ${c.on?'on':''}" data-i="${i}">${c.on?ic('check')+'Ativo':'Desativado'}</button></div>`).join('')
+    + `<button class="btn ghost" id="ctAdd">${ic('plus')}Adicionar contato</button>`;
+  $$('#ctList .chip').forEach(b=>b.onclick=()=>{ const c=S.contacts[+b.dataset.i]; c.on=!c.on; renderContacts(); });
+  $('#ctAdd').onclick = ()=>{
+    openSheet(`<h2>Novo contato</h2>
+      <div class="field mt16"><label for="ncN">Nome</label><input id="ncN" autocomplete="off"></div>
+      <div class="field mt8"><label for="ncT">Telefone</label><input id="ncT" inputmode="tel" autocomplete="off"></div>
+      <button class="btn mt16" id="ncOk">${ic('plus')}Adicionar</button>`);
+    $('#ncOk').onclick = ()=>{ const n=$('#ncN').value.trim(); if(!n){ toast('Digite um nome.','users'); return; } S.contacts.push({n, t:$('#ncT').value.trim()||'sem telefone', on:true}); closeSheet(); renderContacts(); };
+  };
+  $('#ctMsg').value = S.msg;
+}
+$('#ctMsg').oninput = e=>S.msg = e.target.value;
+
+/* ---------- trajeto ---------- */
+function renderTripSet(){
+  const dl = $('#destList');
+  dl.innerHTML = DESTS.map(d=>`<button class="item ${S.dest===d.id?'sel':''}" data-d="${d.id}"><span class="bubble-ic ${d.c}">${ic(d.ic)}</span><span class="grow"><b>${d.n}</b><br><span class="muted small">${d.d}</span></span><span class="check">${S.dest===d.id?ic('check'):''}</span></button>`).join('');
+  dl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ S.dest=b.dataset.d; renderTripSet(); });
+  contactItems($('#tripContacts'), ()=>{ $('#btnTripGo').disabled = !onContacts().length; });
+  $('#btnTripGo').disabled = !onContacts().length;
+}
+$('#btnTripGo').onclick = ()=>{
+  const d = DESTS.find(x=>x.id===S.dest);
+  S.trip = {dest:d, who:onContacts(), t0:Date.now()};
+  $('#tripTitle').textContent = d.id==='casa' ? 'Indo para casa' : 'Indo para: '+d.n;
+  $('#tripWho').textContent = `${names(S.trip.who)} ${plural(S.trip.who,'está','estão')} acompanhando em tempo real.`;
+  go('trip'); animTrip();
+  emit('trip_started',{dest:d.id});
+};
+function animTrip(){
+  const path = $('#route'), dot = $('#tripDot'), L = path.getTotalLength(), DUR = 90000;
+  cancelAnimationFrame(S.raf);
+  const step = ()=>{
+    if(!S.trip) return;
+    const k = Math.min(1,(Date.now()-S.trip.t0)/DUR), pt = path.getPointAtLength(L*k);
+    dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y);
+    $('#tripEta').textContent = Math.max(1,Math.round(25*(1-k)))+' min';
+    if(k<1) S.raf = requestAnimationFrame(step);
+  };
+  step();
+}
+function stopTrip(){ S.trip=null; cancelAnimationFrame(S.raf); clearInterval(S.stopT); $('#stopCheck').hidden=true; }
+$('#btnArrived').onclick = ()=>{
+  const w = S.trip ? S.trip.who : onContacts();
+  stopTrip(); go('home');
+  toast(`${names(w)} ${plural(w,'foi avisada','foram avisados')} que você chegou bem.`,'heart');
+};
+$('#btnSimStop').onclick = ()=>{
+  let n = 15; $('#stopCount').textContent = n; $('#stopCheck').hidden = false;
+  clearInterval(S.stopT);
+  S.stopT = setInterval(()=>{ n--; $('#stopCount').textContent=n; if(n<=0){ clearInterval(S.stopT); $('#stopCheck').hidden=true; sendAlert('parada'); } },1000);
+};
+$('#btnStopOk').onclick = ()=>{ clearInterval(S.stopT); $('#stopCheck').hidden=true; toast('Certo, seguimos acompanhando.'); };
+$('#btnStopHelp').onclick = ()=>{ clearInterval(S.stopT); $('#stopCheck').hidden=true; sendAlert('parada'); };
+
+/* ---------- alerta discreto ---------- */
+function sendAlert(origin){
+  const who = onContacts();
+  $('#alertWho').textContent = `${names(who)} ${plural(who,'recebeu','receberam')} sua localização às ${hhmm()}.`;
+  const motivo = origin==='parada' ? 'Aviso automático: ela parou no trajeto e não respondeu.<br>' : '';
+  $('#alertMsg').innerHTML = `<b>${esc(S.msg)}</b><br>${motivo}📍 Av. Fernando Corrêa, Boa Esperança, Cuiabá<br><span class="muted small">Ver no mapa · ${hhmm()}</span>`;
+  navigator.vibrate && navigator.vibrate([60,40,60]);
+  S.alertFromTrip = !!S.trip;
+  closeSheet(); go('alerta');
+  emit('alert_sent',{origin});
+}
+$('#btnCancelAlert').onclick = ()=>{ go(S.alertFromTrip && S.trip ? 'trip' : 'home'); toast('Avisamos seus contatos que está tudo bem.','heart'); };
+$('#btn190').onclick = ()=>toast('No protótipo, a ligação não é feita.','phone');
+
+(function sosHold(){
+  const b = $('#sos'), ring = $('#sosRing'), hint = $('#sosHint'), C = 263.9, HOLD = 2000;
+  let t0 = 0, raf = 0, fire = 0;
+  const reset = ()=>{ cancelAnimationFrame(raf); clearTimeout(fire); t0 = 0; ring.style.strokeDashoffset = C; };
+  b.addEventListener('pointerdown', e=>{
+    e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    t0 = performance.now(); hint.classList.remove('show');
+    const tick = now=>{
+      if(!t0) return;
+      const k = Math.min(1,(now-t0)/HOLD);
+      ring.style.strokeDashoffset = C*(1-k);
+      if(k<1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    fire = setTimeout(()=>{ reset(); sendAlert('botao'); }, HOLD);
+  });
+  const end = ()=>{
+    if(!t0) return;
+    const held = performance.now()-t0; reset();
+    if(held < HOLD){ hint.classList.add('show'); setTimeout(()=>hint.classList.remove('show'),1800); if(S.cur) S.cur.shortHolds++; }
+  };
+  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('contextmenu', e=>e.preventDefault());
+})();
+
+/* ---------- motor do teste ---------- */
+function nextTask(){
+  const T = S.test; T.i++;
+  stopTrip(); closeSheet();
+  $('#tbNext').hidden = true; $('#tbHelp').hidden = false;
+  if(T.i >= TASKS.length){ $('#taskbar').hidden = true; S.cur = null; go('fim'); renderFim(); return; }
+  go('home');
+  $('#tiStep').textContent = `Tarefa ${T.i+1} de ${TASKS.length}`;
+  $('#tiTxt').textContent = TASKS[T.i].txt;
+  $('#taskIntro').hidden = false;
+  $('#taskbar').hidden = true;
+}
+$('#tiGo').onclick = ()=>{
+  const T = S.test, task = TASKS[T.i];
+  $('#taskIntro').hidden = true;
+  S.cur = {id:task.id, t0:Date.now(), taps:0, assisted:false, shortHolds:0, ok:false, hit:null, ms:null};
+  $('#taskbar').hidden = false;
+  $('#tbTxt').innerHTML = `<b>Tarefa ${T.i+1}:</b> ${esc(task.txt)}`;
+  clearInterval(S.tbT);
+  S.tbT = setInterval(()=>{ if(S.cur && S.cur.ms==null) $('#tbTimer').textContent = Math.floor((Date.now()-S.cur.t0)/1000)+'s'; },250);
+};
+$('#tbHelp').onclick = ()=>{
+  if(!S.cur || S.cur.ms!=null) return;
+  openSheet(`<h2>Precisa de ajuda?</h2><p class="muted mt8">O facilitador vai te dar uma dica. Se quiser, você pode pular esta tarefa.</p>
+    <div class="stack mt16"><button class="btn" id="hlHint">Recebi uma dica, continuar</button><button class="btn ghost" id="hlSkip">Pular tarefa</button></div>`);
+  $('#hlHint').onclick = ()=>{ S.cur.assisted = true; closeSheet(); };
+  $('#hlSkip').onclick = ()=>{ closeSheet(); finishTask(false); };
+};
+$('#tbNext').onclick = ()=>nextTask();
+
+function emit(ev, data={}){
+  const c = S.cur; if(!c || c.ms!=null) return;
+  const task = TASKS.find(t=>t.id===c.id);
+  if(task.done(ev,data)){ if(task.hit) c.hit = task.hit(data); finishTask(true); }
+}
+function finishTask(ok){
+  const c = S.cur; c.ms = Date.now()-c.t0; c.ok = ok;
+  S.test.results.push({...c});
+  clearInterval(S.tbT);
+  $('#tbTimer').textContent = '';
+  $('#tbTxt').innerHTML = ok ? `<b>✓ Tarefa ${S.test.i+1} concluída</b> em ${secs(c.ms)}` : `<b>Tarefa ${S.test.i+1} pulada</b>`;
+  $('#tbHelp').hidden = true; $('#tbNext').hidden = false;
+  $('#tbNext').textContent = S.test.i+1 < TASKS.length ? 'Próxima →' : 'Finalizar →';
+}
+document.getElementById('phone').addEventListener('click', e=>{
+  if(S.cur && S.cur.ms==null && !e.target.closest('#taskbar')) S.cur.taps++;
+}, true);
+
+/* ---------- questionário final ---------- */
+function renderFim(){
+  S.fim = {};
+  $$('#fim .chip').forEach(c=>c.classList.remove('on'));
+  $('#fimContato').value=''; $('#fimObs').value=''; $('#fimContatoBox').hidden = true; $('#btnFim').disabled = true;
+}
+$$('#fim .chips').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+  S.fim[g.dataset.q] = c.dataset.v;
+  $('#fimContatoBox').hidden = S.fim.interesse !== 'sim';
+  $('#btnFim').disabled = !(S.fim.interesse && S.fim.comparacao && S.fim.funcao);
+}));
+$('#btnFim').onclick = ()=>{
+  const T = S.test;
+  const list = load();
+  list.push({code:T.code, perfil:T.perfil, date:T.date, tasks:T.results,
+    interesse:S.fim.interesse, comparacao:S.fim.comparacao, funcao:S.fim.funcao,
+    contato: S.fim.interesse==='sim' ? $('#fimContato').value.trim() : '', obs:$('#fimObs').value.trim()});
+  save(list);
+  S.test = null; go('obrigada');
+};
+
+/* ---------- resultados ---------- */
+const TNAME = {alerta:'T1 · Alerta discreto', trajeto:'T2 · Trajeto acompanhado', ponto:'T3 · Escolher ponto seguro', relato:'T4 · Relatar ponto'};
+function median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+function renderRes(){
+  const L = load(), N = L.length, body = $('#resBody');
+  if(!N){ body.innerHTML = `<div class="card"><h3>Nenhuma sessão ainda</h3><p class="muted mt8">Rode o teste com uma participante e as métricas aparecem aqui.</p></div>`; return; }
+  const get = id => L.map(s=>s.tasks.find(t=>t.id===id)).filter(Boolean);
+  const alone = id => get(id).filter(t=>t.ok && !t.assisted);
+  const a1 = get('alerta'), a1fast = a1.filter(t=>t.ok && !t.assisted && t.ms<=15000).length;
+  const early = L.filter(s=>s.interesse==='sim').length;
+  const better = L.filter(s=>s.comparacao==='melhor').length;
+  const pass1 = a1fast >= Math.ceil(N*0.75), pass2 = early >= Math.ceil(N*0.5);
+  const fn = k => L.filter(s=>s.funcao===k).length;
+
+  body.innerHTML = `
+    <div class="card stack">
+      <h3>Critérios de sucesso (${N} ${N===1?'participante':'participantes'})</h3>
+      <div class="crit"><i class="dot ${pass1?'ok-bg':'bad-bg'}"></i><div><b>${a1fast} de ${N}</b> enviaram o alerta sozinhas em até 15 s<br><span class="muted small">Meta: pelo menos ${Math.ceil(N*0.75)} (75%)</span></div></div>
+      <div class="crit"><i class="dot ${pass2?'ok-bg':'bad-bg'}"></i><div><b>${early} de ${N}</b> pediram acesso antecipado<br><span class="muted small">Meta: pelo menos ${Math.ceil(N*0.5)} (50%)</span></div></div>
+      <p class="small muted">${better} de ${N} acharam o app melhor do que o que fazem hoje. Função preferida: alerta ${fn('alerta')}, trajeto ${fn('trajeto')}, mapa ${fn('mapa')}.</p>
+    </div>
+    <div class="card tablewrap"><table>
+      <tr><th>Tarefa</th><th>Sozinhas</th><th>Com ajuda</th><th>Tempo mediano</th></tr>
+      ${TASKS.map(t=>{ const g=get(t.id), ok=g.filter(x=>x.ok), md=median(ok.map(x=>x.ms)), hit=t.hit?g.filter(x=>x.hit).length:null;
+        return `<tr><td>${TNAME[t.id]}${hit!=null?`<br><span class="muted small">acertou o ponto: ${hit}/${g.length}</span>`:''}</td><td>${alone(t.id).length}/${N}</td><td>${ok.filter(x=>x.assisted).length}</td><td>${md==null?'–':secs(md)}</td></tr>`; }).join('')}
+    </table></div>
+    <div class="card tablewrap"><table>
+      <tr><th>Part.</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>Instalaria</th></tr>
+      ${L.map(s=>`<tr><td>${esc(s.code)}</td>${TASKS.map(t=>{ const r=s.tasks.find(x=>x.id===t.id); return `<td>${!r?'–':!r.ok?'pulou':secs(r.ms)+(r.assisted?' *':'')}</td>`; }).join('')}<td>${esc(s.interesse)}</td></tr>`).join('')}
+    </table><p class="muted small mt8">* recebeu dica do facilitador</p></div>`;
+}
+$('#btnCsv').onclick = ()=>{
+  const L = load(); if(!L.length){ toast('Nada para exportar.'); return; }
+  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const rows = [['participante','perfil','data','tarefa','concluiu','com_ajuda','segundos','toques','toques_curtos_no_alerta','acertou','instalaria','comparacao','funcao_preferida','contato','observacao']];
+  L.forEach(s=>TASKS.forEach(t=>{ const r=s.tasks.find(x=>x.id===t.id)||{};
+    rows.push([s.code,s.perfil,s.date,t.id,r.ok?'sim':'nao',r.assisted?'sim':'nao',r.ms!=null?(r.ms/1000).toFixed(1):'',r.taps??'',r.shortHolds??'',r.hit==null?'':(r.hit?'sim':'nao'),s.interesse,s.comparacao,s.funcao,s.contato,s.obs]); }));
+  const csv = '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'resultados-volta-segura.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('#btnClear').onclick = ()=>{ if(confirm('Apagar todas as sessões salvas neste aparelho? Isso não pode ser desfeito.')){ save([]); renderRes(); } };
+
+/* ---------- início ---------- */
+hydrate();
+resetApp();
+go('fac');
+</script>
+</body>
+</html>
